@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Try-On App</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-100">
+  <div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-center mb-8 text-gray-800">Virtual Try-On</h1>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Left Panel - Upload & Controls -->
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-xl font-semibold mb-4 text-gray-700">1. Upload Your Photo</h2>
+        <div class="mb-6">
+          <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-blue-400 transition-colors" id="dropZone">
+            <i class="fas fa-cloud-upload-alt text-4xl text-blue-500 mb-2"></i>
+            <p class="text-gray-600">Drag & drop your photo here or click to browse</p>
+            <input type="file" id="imageInput" accept="image/*" class="hidden">
+          </div>
+          <button id="openCamera" class="mt-4 w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md transition-colors">
+            <i class="fas fa-camera mr-2"></i>Use Camera
+          </button>
+        </div>
+
+        <h2 class="text-xl font-semibold mb-4 text-gray-700">2. Choose Garment</h2>
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="garment-option border rounded-lg p-3 text-center cursor-pointer hover:border-blue-400 transition-colors" data-type="top">
+            <i class="fas fa-tshirt text-3xl text-blue-500 mb-2"></i>
+            <p class="text-sm">Top Wear</p>
+          </div>
+          <div class="garment-option border rounded-lg p-3 text-center cursor-pointer hover:border-blue-400 transition-colors" data-type="bottom">
+            <i class="fas fa-tshirt text-3xl text-blue-500 mb-2" style="transform: rotate(90deg)"></i>
+            <p class="text-sm">Bottom Wear</p>
+          </div>
+          <div class="garment-option border rounded-lg p-3 text-center cursor-pointer hover:border-blue-400 transition-colors" data-type="dress">
+            <i class="fas fa-tshirt text-3xl text-pink-500 mb-2"></i>
+            <p class="text-sm">Dress</p>
+          </div>
+          <div class="garment-option border rounded-lg p-3 text-center cursor-pointer hover:border-blue-400 transition-colors" data-type="accessory">
+            <i class="fas fa-glasses text-3xl text-gray-500 mb-2"></i>
+            <p class="text-sm">Accessories</p>
+          </div>
+        </div>
+
+        <div id="garmentGallery" class="grid grid-cols-3 gap-3 mb-6 max-h-60 overflow-y-auto p-2">
+          <!-- Garment thumbnails will be loaded here -->
+        </div>
+
+        <button id="tryOnBtn" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 px-4 rounded-md font-medium text-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+          <i class="fas fa-magic mr-2"></i>Try It On
+        </button>
+      </div>
+
+      <!-- Center Panel - Preview -->
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-xl font-semibold mb-4 text-gray-700">Preview</h2>
+        <div class="relative w-full aspect-[3/4] bg-gray-100 rounded-lg overflow-hidden mb-4" id="previewContainer">
+          <img id="previewImage" src="" alt="Preview" class="hidden w-full h-full object-cover">
+          <canvas id="previewCanvas" class="w-full h-full"></canvas>
+          <div id="loadingOverlay" class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+            <div class="text-white text-center">
+              <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mx-auto mb-2"></div>
+              <p>Processing...</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-between mt-4">
+          <button id="resetBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-4 rounded-md transition-colors">
+            <i class="fas fa-redo mr-2"></i>Reset
+          </button>
+          <button id="downloadBtn" class="bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+            <i class="fas fa-download mr-2"></i>Download
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Panel - Gallery -->
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-xl font-semibold mb-4 text-gray-700">Your Try-Ons</h2>
+        <div id="gallery" class="grid grid-cols-2 gap-4">
+          <div class="text-center text-gray-500 py-8">
+            <i class="fas fa-images text-4xl mb-2"></i>
+            <p>Your try-ons will appear here</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden video element for camera -->
+  <video id="video" class="hidden" autoplay playsinline></video>
+  
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/body-pix"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
+  <script src="script.js"></script>
